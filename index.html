@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Premium Multi-Step Form</title>
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        background: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f') no-repeat center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .container {
+        width: 420px;
+        background: rgba(255, 255, 255, 0.95);
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        transition: 0.3s;
+    }
+
+    .container:hover {
+        transform: translateY(-5px);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .step {
+        display: none;
+        animation: fade 0.4s ease;
+    }
+
+    .step.active {
+        display: block;
+    }
+
+    @keyframes fade {
+        from {opacity: 0; transform: translateX(20px);}
+        to {opacity: 1; transform: translateX(0);}
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        transition: 0.3s;
+    }
+
+    input:focus {
+        border-color: #007bff;
+        outline: none;
+        box-shadow: 0 0 5px rgba(0,123,255,0.3);
+    }
+
+    button {
+        padding: 10px 15px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 8px;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #0056b3;
+        transform: scale(1.05);
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .validation {
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .valid { color: green; }
+    .invalid { color: red; }
+
+    .summary {
+        font-size: 14px;
+        line-height: 1.6;
+        background: #f4f4f4;
+        padding: 10px;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Registration</h2>
+
+    <!-- Step 1 -->
+    <div class="step active">
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="email" id="email" placeholder="Email">
+        <button onclick="nextStep()">Next</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step">
+        <input type="text" id="institute" placeholder="Institute">
+        <input type="text" id="department" placeholder="Department">
+        <input type="number" id="year" placeholder="Year">
+        <div class="btn-group">
+            <button onclick="prevStep()">Back</button>
+            <button onclick="nextStep()">Next</button>
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step">
+        <input type="password" id="password" placeholder="Create Password" onkeyup="validatePassword()">
+        
+        <div class="validation" id="length">❌ At least 8 characters</div>
+        <div class="validation" id="uppercase">❌ Uppercase letter</div>
+        <div class="validation" id="number">❌ Number</div>
+
+        <div class="btn-group">
+            <button onclick="prevStep()">Back</button>
+            <button onclick="nextStep()">Next</button>
+        </div>
+    </div>
+
+    <!-- Step 4 (Summary) -->
+    <div class="step">
+        <div class="summary" id="summary"></div>
+        <div class="btn-group">
+            <button onclick="prevStep()">Back</button>
+            <button onclick="submitForm()">Submit</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+let currentStep = 0;
+const steps = document.querySelectorAll(".step");
+
+function showStep(index) {
+    steps.forEach((step, i) => {
+        step.classList.toggle("active", i === index);
+    });
+
+    if (index === 3) fillSummary();
+}
+
+function nextStep() {
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        showStep(currentStep);
+    }
+}
+
+function prevStep() {
+    if (currentStep > 0) {
+        currentStep--;
+        showStep(currentStep);
+    }
+}
+
+function validatePassword() {
+    const pass = document.getElementById("password").value;
+
+    toggleValidation("length", pass.length >= 8);
+    toggleValidation("uppercase", /[A-Z]/.test(pass));
+    toggleValidation("number", /[0-9]/.test(pass));
+}
+
+function toggleValidation(id, condition) {
+    const el = document.getElementById(id);
+    if (condition) {
+        el.classList.remove("invalid");
+        el.classList.add("valid");
+        el.innerHTML = "✔ " + el.innerText.slice(2);
+    } else {
+        el.classList.remove("valid");
+        el.classList.add("invalid");
+        el.innerHTML = "❌ " + el.innerText.slice(2);
+    }
+}
+
+function fillSummary() {
+    const summary = `
+        <b>Name:</b> ${document.getElementById("name").value}<br>
+        <b>Email:</b> ${document.getElementById("email").value}<br>
+        <b>Institute:</b> ${document.getElementById("institute").value}<br>
+        <b>Department:</b> ${document.getElementById("department").value}<br>
+        <b>Year:</b> ${document.getElementById("year").value}
+    `;
+    document.getElementById("summary").innerHTML = summary;
+}
+
+function submitForm() {
+    alert("Registration Successful!");
+}
+</script>
+
+</body>
+</html>
